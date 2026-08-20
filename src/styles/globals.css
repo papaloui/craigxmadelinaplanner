@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #__next {
+  height: 100%;
+}
+
+body {
+  @apply bg-gradient-to-br from-slate-50 to-slate-100 text-slate-900 antialiased;
+  -webkit-font-smoothing: antialiased;
+}
+
+.card {
+  @apply bg-white shadow-md rounded-lg p-4 border border-slate-100;
+}
+
+.card-header {
+  @apply text-lg font-semibold text-slate-900;
+}
+
+.card-blue {
+  @apply bg-blue-50 border-l-4 border-blue-400;
+}
+
+.card-purple {
+  @apply bg-violet-50 border-l-4 border-violet-400;
+}
+
+.btn-secondary {
+  @apply px-3 py-2 bg-slate-200 text-slate-900 rounded-md font-medium hover:bg-slate-300 transition-colors;
+}

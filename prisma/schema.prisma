@@ -1,0 +1,153 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Person {
+  id        String   @id @default(cuid())
+  name      String
+  color     String
+  avatar    String?
+  planParticipants PlanParticipant[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Plan {
+  id                String    @id @default(cuid())
+  title             String
+  planningStage     String    // CONFIRMED, IN_PROGRESS, EXPLORING, ASPIRATIONAL
+  dateTbd           Boolean   @default(false)
+  startDate         DateTime
+  endDate           DateTime
+  startTime         String?   // HH:mm or null
+  endTime           String?
+  allDay            Boolean   @default(false)
+  recurrence        String?
+  recurrenceUntil   DateTime?
+  ideaId            String?
+  optionId          String?
+  location          String?
+  notes             String?
+  participants      PlanParticipant[]
+  externalCalendarId String?
+  externalEventId   String?
+  syncStatus        String?
+  researchItems     ResearchItem[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+}
+
+model PlanParticipant {
+  id       String  @id @default(cuid())
+  plan     Plan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  planId   String
+  person   Person  @relation(fields: [personId], references: [id], onDelete: Cascade)
+  personId String
+  role     String?
+  @@unique([planId, personId])
+}
+
+model Busy {
+  id                 String   @id @default(cuid())
+  title              String
+  person             String    // CRAIG, MADALINA, BOTH
+  startDate          DateTime
+  endDate            DateTime
+  startTime          String?
+  endTime            String?
+  allDay             Boolean  @default(false)
+  recurrence         String?
+  recurrenceUntil    DateTime?
+  notes              String?
+  externalCalendarId String?
+  externalEventId    String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model Idea {
+  id         String       @id @default(cuid())
+  name       String
+  category   String?
+  topPick    Boolean      @default(false)
+  status     String      @default("ACTIVE") // ACTIVE, ARCHIVED, NEW
+  notes      String?
+  createdBy  String?
+  options    IdeaOption[]
+  timings    IdeaTiming[]
+  settings   IdeaSetting[]
+  seasons    IdeaSeason[]
+  researchItems ResearchItem[]
+  energy     String?      // SWEATY, MEDIUM, RELAXING
+  links      String?      // JSON array serialized as string
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model IdeaOption {
+  id        String   @id @default(cuid())
+  idea      Idea     @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  ideaId    String
+  name      String
+  cost      Float?
+  location  String?
+  details   String?
+  link      String?
+  status    String?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model IdeaTiming {
+  id     String @id @default(cuid())
+  idea   Idea   @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  ideaId String
+  tag    String  // EVENING, FULL_DAY, WEEKEND, VACATION, ASYNCHRONOUS, WEEKLY_CLASSES
+  @@unique([ideaId, tag])
+}
+
+model IdeaSetting {
+  id     String @id @default(cuid())
+  idea   Idea   @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  ideaId String
+  tag    String  // INDOOR, OUTDOOR, AT_HOME
+  @@unique([ideaId, tag])
+}
+
+model IdeaSeason {
+  id     String @id @default(cuid())
+  idea   Idea   @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  ideaId String
+  tag    String  // SUMMER, FALL, WINTER, SPRING
+  @@unique([ideaId, tag])
+}
+
+model ResearchItem {
+  id          String   @id @default(cuid())
+  title       String
+  owner       String   // CRAIG, MADALINA, BOTH
+  ideaId      String?
+  planId      String?
+  question    String?
+  status      String   @default("ACTIVE")  // ACTIVE, PENDING, COMPLETE
+  nextStep    String?
+  cadence     String?  // ONE_TIME, ONGOING
+  priority    Int?
+  dueDate     DateTime?
+  findings    String?
+  notes       String?
+  links       String?  // JSON array serialized as string
+  idea        Idea?    @relation(fields: [ideaId], references: [id], onDelete: SetNull)
+  plan        Plan?    @relation(fields: [planId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+}
+
+
+
